@@ -10,11 +10,20 @@ traci.start([
 
 print("SUMO connected successfully")
 
-# print("Edges:", traci.edge.getIDList())
+def get_traffic_state():
+    traffic = {}
 
-# print("Lanes:", traci.lane.getIDList())
+    for edge in traci.edge.getIDList():
+        if edge.endswith('in'):
+            traffic[edge]={     
+            "vehicle_count" : traci.edge.getLastStepVehicleNumber(edge),
+            "queue_length" : traci.edge.getLastStepHaltingNumber(edge),
+            "mean_speed" : traci.edge.getLastStepMeanSpeed(edge),
+            "waiting_time" : traci.edge.getWaitingTime(edge),
+            }
 
-# print("Traffic lights:", traci.trafficlight.getIDList())
+    return traffic
+
 
 traci.route.add("north", ["Nin", "Sout"])
 traci.route.add("south", ["Sin", "Nout"])
@@ -32,36 +41,14 @@ for i in range(10):
     time += 2
     
 
+
 for i in range(120):
     traci.simulationStep()
-    print(
-    traci.simulation.getTime(),
-    traci.vehicle.getIDCount()
-)
-
-
-
-
-# traci.vehicle.add("car_1", "north", depart="0")
-# traci.vehicle.add("car_2", "north", depart="5")
-
-# # incoming_edges = []
-# # for edge in traci.edge.getIDList():
-# #     if edge.endswith('in'):
-# #         incoming_edges.append(edge)
-
-# # print(incoming_edges)
-
-# for i in range(60):
-#     traci.simulationStep()
     
-
-#     for vehicle_id in traci.vehicle.getIDList():
-#         print('Time: ', traci.simulation.getTime())
-#         print('Vehicle: ', vehicle_id)
-#         print('Road: ', traci.vehicle.getRoadID(vehicle_id))
-#         print('Lane: ', traci.vehicle.getLaneID(vehicle_id))
-#         print('Speed: ', traci.vehicle.getSpeed(vehicle_id))
-#         print('Waiting Time: ', traci.vehicle.getWaitingTime(vehicle_id))
+    print(f'Time: {traci.simulation.getTime()}')
+    print(f'Phase: {traci.trafficlight.getPhase("J")}')
+    print(f'State: {traci.trafficlight.getRedYellowGreenState("J")}')
+    print(f'Duration: {traci.trafficlight.getPhaseDuration("J")}')
+    print(f'Remaining: { traci.trafficlight.getNextSwitch("J") - traci.simulation.getTime()}')
 
 traci.close()
