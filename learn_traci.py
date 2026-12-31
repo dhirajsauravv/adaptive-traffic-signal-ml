@@ -30,7 +30,6 @@ traci.route.add("south", ["Sin", "Nout"])
 traci.route.add("east", ["Ein", "Wout"])
 traci.route.add("west", ["Win", "Eout"])
 
-print(traci.route.getIDList())
 
 time = 0
 
@@ -40,15 +39,27 @@ for i in range(10):
         traci.vehicle.add(f"car_{direction}_{i+1}", direction, depart= time)
     time += 2
     
+traffic_junction = traci.trafficlight.getIDList()[0]
 
+def get_signal_mapping(junction):
+    for index, signal in enumerate(traci.trafficlight.getControlledLinks(junction)):
+        print(f'Link {index}: {signal}')
 
-for i in range(120):
-    traci.simulationStep()
-    
-    print(f'Time: {traci.simulation.getTime()}')
-    print(f'Phase: {traci.trafficlight.getPhase("J")}')
-    print(f'State: {traci.trafficlight.getRedYellowGreenState("J")}')
-    print(f'Duration: {traci.trafficlight.getPhaseDuration("J")}')
-    print(f'Remaining: { traci.trafficlight.getNextSwitch("J") - traci.simulation.getTime()}')
+get_signal_mapping(traffic_junction)
+
+# for i in range(120):
+#     traci.simulationStep()
+
+#     time = traci.simulation.getTime()
+#     phase = traci.trafficlight.getPhase(traffic_junction)
+#     state = traci.trafficlight.getRedYellowGreenState(traffic_junction)
+#     duration = traci.trafficlight.getPhaseDuration(traffic_junction)
+#     remaining_time = traci.trafficlight.getNextSwitch(traffic_junction) - traci.simulation.getTime()
+
+#     print(f'Time: {time}')
+#     print(f'Phase: {phase}')
+#     print(f'State: {state}')
+#     print(f'Duration: {duration}')
+#     print(f'Remaining: {remaining_time}')
 
 traci.close()
